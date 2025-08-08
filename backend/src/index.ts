@@ -5,6 +5,7 @@ import connectDB from './config/db';
 import authRoutes from './routes/auth';
 import ticketRoutes from './routes/tickets';
 import { setupSwagger } from './config/swagger';
+import commentsRoutes from './routes/comments';
 
 const app = express();
 const PORT = process.env.PORT || 5050;
@@ -18,6 +19,7 @@ dotenv.config();
 setupSwagger(app);
 
 app.use('/api/auth', authRoutes);
+app.use('/api/comments', commentsRoutes);
 app.use('/api/tickets', ticketRoutes);
 
 app.get('/api/ping', (_req, res) => {

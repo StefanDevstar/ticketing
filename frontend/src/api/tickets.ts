@@ -32,12 +32,27 @@ const createAuthHeaders = () => ({
   Authorization: `Bearer ${getAuthToken()}`,
 });
 
-export const getTickets = async (): Promise<Ticket[]> => {
+interface GetTicketsParams {
+  search?: string;
+  status?: 'OPEN' | 'IN_PROGRESS' | 'CLOSED';
+  sortBy?: 'createdAt_asc' | 'createdAt_desc';
+}
+
+export const getTickets = async (params: GetTicketsParams = {}): Promise<Ticket[]> => {
   const res = await axios.get(`${BASE_URL}/tickets`, {
+     headers: createAuthHeaders(),
+    params, // Pass parameters to the backend
+   });
+   return res.data;
+ };
+
+export const getTicketById = async (id: string): Promise<Ticket> => {
+  const res = await axios.get(`${BASE_URL}/tickets/${id}`, {
     headers: createAuthHeaders(),
   });
   return res.data;
 };
+
 
 export const createTicket = async (ticketData: CreateTicketData): Promise<Ticket> => {
   const res = await axios.post(`${BASE_URL}/tickets`, ticketData, {

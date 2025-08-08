@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Tickets from './pages/Tickets';
+import TicketDetails from './pages/TicketDetails';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
@@ -19,6 +20,12 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+        <Route
+        path="/tickets/:id"
+        element={
+          <ProtectedRoute><TicketDetails /></ProtectedRoute>
+        }
+       />
       <Route 
         path="/" 
         element={

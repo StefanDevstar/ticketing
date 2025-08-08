@@ -7,6 +7,8 @@ A full-stack ticketing system built with Node.js, Express, MongoDB, React, and T
 - **User Authentication**: JWT-based authentication with login/register
 - **Ticket Management**: Create, read, update, and delete tickets
 - **Status Tracking**: Track ticket status (Open, In Progress, Closed)
+- **Comment Management**: Add, view, and delete comments on tickets
+- **Ticket Search/Filter/Sort**: Search tickets by title or ID, filter by status, and sort by creation date
 - **API Documentation**: Interactive Swagger documentation
 - **Docker Support**: Containerized development environment
 - **TypeScript**: Full TypeScript support for both frontend and backend
@@ -77,3 +79,9 @@ Interactive API documentation is available via Swagger UI:
 
 **URL**: http://localhost:5050/api-docs
 
+## 💡 Extensions Made
+
+- **Commenting System**: Added functionality for users to view, add, and delete comments on individual tickets. Comments are displayed chronologically and show the author and timestamp.
+- **Ticket Search, Filter & Sort**: Implemented capabilities to search for tickets by title or ticket ID, filter tickets by their status (Open, In Progress, Closed), and sort the ticket list by creation date (ascending or descending).
+- **Dedicated Ticket Details Page**: Introduced a new frontend page to view the full details of a single ticket along with its comments.
+- **Input Validation**: Basic validation added for comment text on the backend.

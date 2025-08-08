@@ -16,7 +16,11 @@ export const authenticate = (
   const token = authHeader.split(' ')[1];
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET!);
-    req.userId = (decoded as any).id;
+    // console.log('Auth Middleware: Decoded Token Payload:', decoded); // TESTING
+    // console.log('Auth Middleware: Extracted userId:', (decoded as any).userId); // TESTING
+    console.log((decoded as any).userId)
+    req.userId = (decoded as any).userId;
+
     next();
   } catch {
     res.sendStatus(403);

@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { getTickets, createTicket, updateTicket, deleteTicket, type Ticket } from '../api/tickets';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { getTicketById } from '../api/tickets';
+import { Link } from 'react-router-dom';
 
 const styles = {
   container: {
@@ -177,7 +179,31 @@ const styles = {
     fontSize: '18px',
     padding: '40px',
   },
-};
+    filtersContainer: {
+    display: 'flex',
+    gap: '15px',
+    marginBottom: '20px',
+    alignItems: 'center',
+    flexWrap: 'wrap' as const,
+  },
+  filterInput: {
+    padding: '8px 12px',
+    border: '1px solid #ddd',
+    borderRadius: '4px',
+    fontSize: '14px',
+    width: '200px',
+  },
+  filterSelect: {
+    padding: '8px 12px',
+    border: '1px solid #ddd',
+    borderRadius: '4px',
+    fontSize: '14px',
+  },
+  filterLabel: {
+    fontWeight: 'bold',
+    marginRight: '5px',
+   },
+ };
 
 export default function Tickets() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -185,20 +211,39 @@ export default function Tickets() {
   const [showModal, setShowModal] = useState(false);
   const [editingTicket, setEditingTicket] = useState<Ticket | null>(null);
   const { logout } = useAuth();
-   const navigate = useNavigate();
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     status: 'OPEN' as 'OPEN' | 'IN_PROGRESS' | 'CLOSED',
   });
 
+  // State for filtering and sorting
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState<'ALL' | 'OPEN' | 'IN_PROGRESS' | 'CLOSED'>('ALL');
+  const [sortBy, setSortBy] = useState<'createdAt_asc' | 'createdAt_desc'>('createdAt_desc');
+
   useEffect(() => {
     loadTickets();
-  }, []);
+  }, [searchTerm, filterStatus, sortBy]); // Rerun effect when filters/sort change
 
   const loadTickets = async () => {
     try {
-      const ticketsData = await getTickets();
+      const params: {
+        search?: string;
+        status?: 'OPEN' | 'IN_PROGRESS' | 'CLOSED';
+        sortBy?: 'createdAt_asc' | 'createdAt_desc';
+      } = {};
+
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+      if (filterStatus !== 'ALL') {
+        params.status = filterStatus;
+      }
+      params.sortBy = sortBy;
+
+      const ticketsData = await getTickets(params);
       setTickets(ticketsData);
     } catch (error) {
       console.error('Failed to load tickets:', error);
@@ -293,6 +338,36 @@ export default function Tickets() {
         <button style={styles.logoutButton} onClick={handleLogout}>
             Logout
         </button>
+                </div>
+      </div>
+
+      <div style={styles.filtersContainer}>
+        <div>
+          <label style={styles.filterLabel} htmlFor="search">Search:</label>
+          <input
+            id="search"
+            style={styles.filterInput}
+            type="text"
+            placeholder="Search by title or ID"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <div>
+          <label style={styles.filterLabel} htmlFor="statusFilter">Status:</label>
+          <select id="statusFilter" style={styles.filterSelect} value={filterStatus} onChange={(e) => setFilterStatus(e.target.value as any)}>
+            <option value="ALL">All</option>
+            <option value="OPEN">Open</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="CLOSED">Closed</option>
+          </select>
+        </div>
+        <div>
+          <label style={styles.filterLabel} htmlFor="sortOrder">Sort by Creation Date:</label>
+          <select id="sortOrder" style={styles.filterSelect} value={sortBy} onChange={(e) => setSortBy(e.target.value as any)}>
+            <option value="createdAt_desc">Newest First</option>
+            <option value="createdAt_asc">Oldest First</option>
+          </select>
         </div>
       </div>
 
@@ -304,7 +379,9 @@ export default function Tickets() {
         <div style={styles.ticketGrid}>
           {tickets.map(ticket => (
             <div key={ticket._id} style={styles.ticketCard}>
-              <h3 style={styles.ticketTitle}>{ticket.title}</h3>
+              <h3 style={styles.ticketTitle}>
+                <Link to={`/tickets/${ticket._id}`} style={{ textDecoration: 'none', color: '#007bff' }}>{ticket.title}</Link>
+              </h3>
               <p style={styles.ticketDescription}>
                 {ticket.description || 'No description'}
               </p>
